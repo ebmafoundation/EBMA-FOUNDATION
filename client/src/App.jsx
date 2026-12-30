@@ -26,7 +26,7 @@ export default function App() {
     navigate(typeof amount === 'number' ? `/donate?amount=${amount}` : '/donate');
 
   return (
-    <div>
+    <div className=''>
       <ComingSoon/>
     </div>
     // <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
