@@ -10,11 +10,21 @@ const razorpay = new Razorpay({
     key_secret: process.env.RAZORPAY_KEY_SECRET,
 })
 const createOrder = asyncHandler(async (req, res) => {
-    const { amount, fullName, email, phoneNo } = req.body;
+    const { amount, fullName, email, phoneNo, panNumber } = req.body ?? {};
+    const paise = Math.round(amount * 100);
+    if (!Number.isSafeInteger(paise) || paise < 10000 || paise / 100 !== amount) {
+        throw new ApiError(400, "Enter a donation of ₹100 or more, with up to two decimal places.");
+    }
+    if (typeof fullName !== "string" || !/^\p{L}[\p{L}\p{M} .'-]+$/u.test(fullName.trim()) ||
+        typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        !/^[6-9]\d{9}$/.test(String(phoneNo)) ||
+        typeof panNumber !== "string" || !/^[A-Z]{5}\d{4}[A-Z]$/.test(panNumber)) {
+        throw new ApiError(400, "Please check your name, email, mobile number and PAN.");
+    }
     const options = {
-        amount: amount * 100,
+        amount: paise,
         currency: 'INR',
-        receipt: 'receipt#1',
+        receipt: crypto.randomUUID(),
     };
     const order = await razorpay.orders.create(options);
     const newPayment = new Payment({
@@ -22,6 +32,7 @@ const createOrder = asyncHandler(async (req, res) => {
         email,
         amount,
         phoneNo,
+        panNumber,
         razorpayOrderId: order.id,
     })
     await newPayment.save();
@@ -62,7 +73,7 @@ const paymentVerify = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Your payment is not valid.");
     }
 
-    const { matchedCount } = await Payment.updateOne(
+    const { matchedCount, modifiedCount } = await Payment.updateOne(
         {
             _id: order._id,
             $or: [
@@ -75,7 +86,12 @@ const paymentVerify = asyncHandler(async (req, res) => {
     if (!matchedCount) {
         throw new ApiError(409, "The order can no longer accept this payment.");
     }
-    await sendemail(order.fullName,order.email,order.amount);
+    // A mail delivery problem must never turn a verified payment into a failed one.
+    if (modifiedCount) {
+        sendemail(order.fullName, order.email, order.amount).catch((error) => {
+            console.error("Donation confirmation email failed:", error.message);
+        });
+    }
     return res.json(new ApiResponse(200, null, "Payment verified."));
 })
 export { createOrder,paymentVerify }

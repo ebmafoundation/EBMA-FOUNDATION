@@ -8,7 +8,7 @@ const pymentSchema = new mongoose.Schema({
     email: {
         type: String,
         required: true,
-        unique: true
+        trim: true
     },
     amount:{
         type: Number,
@@ -16,9 +16,15 @@ const pymentSchema = new mongoose.Schema({
         trim: true
     },
     phoneNo: {
-        type: Number,
+        type: String,
         required: true,
-        trim: true
+    },
+    panNumber:{
+        type: String,
+        required: true,
+        trim: true,
+        uppercase: true,
+        match: /^[A-Z]{5}\d{4}[A-Z]$/,
     },
     razorpayOrderId:{
         type: String,

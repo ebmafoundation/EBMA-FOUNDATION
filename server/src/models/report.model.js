@@ -1,5 +1,9 @@
 import mongoose from "mongoose"
 const reportSchema = new mongoose.Schema({
+    reportTitel:{
+        type: String,
+        required: true,
+    },
     reportText: {
         type: String,
         required: true,

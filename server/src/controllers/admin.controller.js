@@ -5,6 +5,7 @@ import { ApiError } from "../utils/apiError.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { uploadToImageKit, deleteFromImageKit } from "../utils/imageKit.js";
+import Subscribe from "../models/subscribe.model.js";
 
 function checkId(id) {
     if (!mongoose.isObjectIdOrHexString(id)) {
@@ -94,7 +95,8 @@ const addReport = asyncHandler(async (req, res) => {
     if (!req.file) throw new ApiError(400, "Upload the annual report PDF.");
 
     const report = new Report({
-        reportText: requiredText(req.body?.reportText, "Report text")
+        reportText: requiredText(req.body?.reportText, "Report text"),
+        reportTitel: requiredText(req.body?.reportTitel, "Report titel")
     })
     await saveReport(report, req.file);
     return res.status(201).json(new ApiResponse(201, report, "Annual report created successfully."))
@@ -126,4 +128,9 @@ const deleteReport = asyncHandler(async (req, res) => {
     return res.json(new ApiResponse(200, null, "Annual report deleted successfully."))
 })
 
-export { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport }
+const getAllSubscribe=asyncHandler(async(req,res)=>{
+    const allSubscribeData= await Subscribe.find({}).lean();
+    return res.json(new ApiResponse(200, allSubscribeData, "All subscriber fetched successfully."))
+})
+
+export { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport ,getAllSubscribe}

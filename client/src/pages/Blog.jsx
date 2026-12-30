@@ -1,29 +1,52 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { BookOpen, Clock, User, ArrowRight, X } from 'lucide-react';
-import { BLOG_POSTS } from '../data/resourcesData';
+import { BookOpen, Clock, ArrowRight, X } from 'lucide-react';
+import ContentGrid from '../components/ContentGrid';
+import useStore from '../store/useStore';
 import { usePageAnimations, useStaggerOnChange } from '../utils/usePageAnimations';
 
-const CATEGORIES = ['All', 'Family Stories', 'Speech & Education', 'Field Notes'];
+function formatPost(blog) {
+  const date = new Date(blog.createdAt);
+  const hasDate = Number.isFinite(date.getTime());
+  const text = blog.blogContent.trim();
+  const summary = text.replace(/\s+/g, ' ');
+  return {
+    id: blog._id,
+    title: blog.blogTitel,
+    image: blog.blogImageLink,
+    date: hasDate ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '',
+    year: hasDate ? String(date.getFullYear()) : '',
+    readTime: `${Math.max(1, Math.ceil(summary.split(' ').length / 200))} min read`,
+    excerpt: summary.length > 160 ? `${summary.slice(0, 157).trimEnd()}…` : summary,
+    body: text.split(/\r?\n+/).filter(Boolean),
+  };
+}
 
 export default function Blog({ onOpenDonate }) {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const { blogs, isLoadingBlogs, blogError, getAllBlog } = useStore();
+  const [selectedYear, setSelectedYear] = useState('All');
   const [activePost, setActivePost] = useState(null);
   const blogRef = useRef(null);
   const modalBackdropRef = useRef(null);
   const modalPanelRef = useRef(null);
 
-  const visiblePosts =
-    selectedCategory === 'All'
-      ? BLOG_POSTS
-      : BLOG_POSTS.filter((p) => p.category === selectedCategory);
+  useEffect(() => { getAllBlog(); }, [getAllBlog]);
+
+  const posts = useMemo(() => [...(blogs ?? [])]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .map(formatPost), [blogs]);
+  const years = [...new Set(posts.map((post) => post.year).filter(Boolean))];
+  const visiblePosts = useMemo(() => selectedYear === 'All'
+    ? posts
+    : posts.filter((post) => post.year === selectedYear), [posts, selectedYear]);
 
   usePageAnimations(blogRef, {
     revealSelector: '.blog-reveal',
   });
 
-  useStaggerOnChange(blogRef, '.blog-card', selectedCategory);
+  useStaggerOnChange(blogRef, '.blog-card', visiblePosts);
 
   useEffect(() => {
     if (!activePost || !modalBackdropRef.current || !modalPanelRef.current) return;
@@ -86,23 +109,30 @@ export default function Blog({ onOpenDonate }) {
 
       <section className="section-pad">
         <div className="container">
-          <div className="soft-tabs">
-            {CATEGORIES.map((cat) => (
+          {years.length > 1 && <div className="soft-tabs">
+            {['All', ...years].map((year) => (
               <button
-                key={cat}
+                key={year}
                 type="button"
-                className={`soft-tab ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
+                className={`soft-tab ${selectedYear === year ? 'active' : ''}`}
+                aria-pressed={selectedYear === year}
+                onClick={() => setSelectedYear(year)}
               >
-                <BookOpen size={14} /> {cat}
+                <BookOpen size={14} /> {year}
               </button>
             ))}
-          </div>
+          </div>}
 
-          <div className="grid-3">
+          <ContentGrid
+            label="stories"
+            withImage
+            loading={isLoadingBlogs || (blogs === null && !blogError)}
+            error={blogError}
+            onRetry={getAllBlog}
+          >
             {visiblePosts.map((post) => (
               <article key={post.id} className="photo-card blog-card" style={{ display: 'flex', flexDirection: 'column' }}>
-                <img src={post.image} alt={post.title} />
+                <img src={post.image} alt={post.title} loading="lazy" />
                 <div className="photo-card-body" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <span
                     style={{
@@ -113,7 +143,7 @@ export default function Blog({ onOpenDonate }) {
                       letterSpacing: '0.07em',
                     }}
                   >
-                    {post.category} • {post.date}
+                    {post.date}
                   </span>
                   <h2 style={{ fontSize: '1.35rem', margin: '8px 0 10px' }}>{post.title}</h2>
                   <p style={{ fontSize: '0.9rem', color: 'var(--ink-muted)', marginBottom: 16, flex: 1 }}>
@@ -145,7 +175,7 @@ export default function Blog({ onOpenDonate }) {
                 </div>
               </article>
             ))}
-          </div>
+          </ContentGrid>
 
           <div
             className="surface-card blog-reveal"
@@ -179,17 +209,17 @@ export default function Blog({ onOpenDonate }) {
         </div>
       </section>
 
-      {activePost && (
+      {activePost && createPortal(
         <div ref={modalBackdropRef} className="modal-backdrop" onClick={closePost}>
-          <div ref={modalPanelRef} className="modal-panel" style={{ maxWidth: 660 }} onClick={(e) => e.stopPropagation()}>
+          <div ref={modalPanelRef} className="modal-panel" role="dialog" aria-modal="true" aria-label={activePost.title} style={{ maxWidth: 660, overflowWrap: 'anywhere' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 14 }}>
               <div>
                 <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--aqua-deep)' }}>
-                  {activePost.category} • {activePost.date}
+                  {activePost.date}
                 </span>
                 <h2 style={{ fontSize: '1.75rem', marginTop: 4 }}>{activePost.title}</h2>
                 <p style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <User size={14} /> {activePost.author} • {activePost.readTime}
+                  <Clock size={14} /> {activePost.readTime}
                 </p>
               </div>
               <button
@@ -212,7 +242,8 @@ export default function Blog({ onOpenDonate }) {
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

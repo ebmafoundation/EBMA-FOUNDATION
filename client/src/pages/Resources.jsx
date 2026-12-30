@@ -1,11 +1,16 @@
-import React, { useRef, useState } from 'react';
-import { FileText, ShieldCheck, IndianRupee, Download, CheckCircle2 } from 'lucide-react';
-import { ANNUAL_REPORTS, STATUTORY_DOCUMENTS, FINANCIAL_REPORTS } from '../data/resourcesData';
-import { usePageAnimations } from '../utils/usePageAnimations';
+import React, { useEffect, useRef } from 'react';
+import { FileText, ShieldCheck, IndianRupee, Download } from 'lucide-react';
+import { STATUTORY_DOCUMENTS, FINANCIAL_REPORTS } from '../data/resourcesData';
+import ContentGrid from '../components/ContentGrid';
+import useStore from '../store/useStore';
+import { usePageAnimations, useStaggerOnChange } from '../utils/usePageAnimations';
 
 export default function Resources({ onOpenDonate }) {
-  const [downloadedId, setDownloadedId] = useState('');
+  const { reports, isLoadingReports, reportError, getAllReport } = useStore();
   const resourcesRef = useRef(null);
+
+  useEffect(() => { getAllReport(); }, [getAllReport]);
+  useStaggerOnChange(resourcesRef, '.annual-report', reports);
 
   usePageAnimations(resourcesRef, {
     revealSelector: '.res-reveal',
@@ -13,7 +18,6 @@ export default function Resources({ onOpenDonate }) {
   });
 
   const handleDownloadNotice = (id, title) => {
-    setDownloadedId(id);
     const content = `${title}\nEBMA Foundation — Transparency & Resource Record\nGenerated for preview purposes.`;
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -47,34 +51,29 @@ export default function Resources({ onOpenDonate }) {
               <FileText size={22} color="var(--aqua-deep)" />
               <h2 style={{ fontSize: '1.85rem' }}>Annual Reports</h2>
             </div>
-            <div className="grid-3">
-              {ANNUAL_REPORTS.map((rep) => (
-                <div key={rep.id} className="surface-card res-card" style={{ display: 'flex', flexDirection: 'column' }}>
+            <ContentGrid
+              label="annual reports"
+              loading={isLoadingReports || (reports === null && !reportError)}
+              error={reportError}
+              onRetry={getAllReport}
+            >
+              {reports?.map((rep) => (
+                <div key={rep._id} className="surface-card annual-report" style={{ display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--aqua-deep)' }}>
-                    {rep.year} • {rep.pages}
+                    Annual Report • PDF
                   </span>
-                  <h3 style={{ fontSize: '1.25rem', margin: '8px 0' }}>{rep.title}</h3>
+                  <h3 style={{ fontSize: '1.25rem', margin: '8px 0' }}>{rep.reportTitel || 'Annual Report'}</h3>
                   <p style={{ fontSize: '0.88rem', color: 'var(--ink-muted)', marginBottom: 18, flex: 1 }}>
-                    {rep.summary}
+                    {rep.reportText}
                   </p>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={() => handleDownloadNotice(rep.id, rep.title)}
-                  >
-                    {downloadedId === rep.id ? (
-                      <>
-                        <CheckCircle2 size={15} color="var(--aqua-deep)" /> Summary Saved
-                      </>
-                    ) : (
-                      <>
-                        <Download size={15} /> Download Report
-                      </>
-                    )}
-                  </button>
+                  {/^https?:\/\//i.test(rep.pdfUrl) ? (
+                    <a className="btn btn-outline" href={rep.pdfUrl} target="_blank" rel="noopener noreferrer" download>
+                      <Download size={15} /> Download Report
+                    </a>
+                  ) : <span>PDF unavailable</span>}
                 </div>
               ))}
-            </div>
+            </ContentGrid>
           </div>
 
           {/* Financial Reports */}

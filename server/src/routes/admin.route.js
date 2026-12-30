@@ -1,5 +1,5 @@
 import express from "express"
-import { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport } from "../controllers/admin.controller.js";
+import { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport, getAllSubscribe } from "../controllers/admin.controller.js";
 import { upload } from "../middleware/multer.middleware.js";
 import { verifyAdmin } from "../middleware/admin.middleware.js";
 
@@ -14,5 +14,6 @@ AdminRouter.delete("/delete-blog/:id", deleteBlog)
 AdminRouter.post("/add-report", upload.single("pdf"), addReport)
 AdminRouter.patch("/update-report/:id", upload.single("pdf"), updateReport)
 AdminRouter.delete("/delete-report/:id", deleteReport)
+AdminRouter.delete("/get-all-subscriber", getAllSubscribe)
 
 export default AdminRouter;
