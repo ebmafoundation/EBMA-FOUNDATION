@@ -17,6 +17,7 @@ import Resources from './pages/Resources';
 import GetInvolved from './pages/GetInvolved';
 import Contact from './pages/Contact';
 import { PrivacyPolicy, DonationPolicy, DonationRefundPolicy, TermsAndConditions } from './pages/Policies';
+import ComingSoon from './pages/ComingSoon';
 
 export default function App() {
   const navigate = useNavigate();
@@ -25,38 +26,41 @@ export default function App() {
     navigate(typeof amount === 'number' ? `/donate?amount=${amount}` : '/donate');
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Navbar onOpenDonate={openDonate} />
-      <main style={{ flex: 1 }}>
-        <PageTransition>
-          {(displayLocation) => (
-            <>
-            <Routes location={displayLocation}>
-              <Route path="/" element={<Home onOpenDonate={openDonate} />} />
-              <Route path="/about" element={<About onOpenDonate={openDonate} />} />
-              <Route path="/health-care" element={<OurProgram kind="health" onOpenDonate={openDonate} />} />
-              <Route path="/education" element={<OurProgram kind="education" onOpenDonate={openDonate} />} />
-              <Route path="/our-program" element={<Navigate to="/health-care" replace />} />
-              <Route path="/our-story" element={<OurStory onOpenDonate={openDonate} />} />
-              <Route path="/what-we-do" element={<WhatWeDo onOpenDonate={openDonate} />} />
-              <Route path="/blog" element={<Blog onOpenDonate={openDonate} />} />
-              <Route path="/resources" element={<Resources onOpenDonate={openDonate} />} />
-              <Route path="/get-involved" element={<GetInvolved />} />
-              <Route path="/donate" element={<Donate />} />
-              <Route path="/our-partner" element={<OurPartner />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/donation-policy" element={<DonationPolicy />} />
-              <Route path="/donation-refund-policy" element={<DonationRefundPolicy />} />
-              <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
-            </Routes>
-            <Faq path={displayLocation.pathname} />
-            <Motion path={displayLocation.pathname} />
-            </>
-          )}
-        </PageTransition>
-      </main>
-      <Footer onOpenDonate={openDonate} />
+    <div>
+      <ComingSoon/>
     </div>
+    // <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    //   <Navbar onOpenDonate={openDonate} />
+    //   <main style={{ flex: 1 }}>
+    //     <PageTransition>
+    //       {(displayLocation) => (
+    //         <>
+    //         <Routes location={displayLocation}>
+    //           <Route path="/" element={<Home onOpenDonate={openDonate} />} />
+    //           <Route path="/about" element={<About onOpenDonate={openDonate} />} />
+    //           <Route path="/health-care" element={<OurProgram kind="health" onOpenDonate={openDonate} />} />
+    //           <Route path="/education" element={<OurProgram kind="education" onOpenDonate={openDonate} />} />
+    //           <Route path="/our-program" element={<Navigate to="/health-care" replace />} />
+    //           <Route path="/our-story" element={<OurStory onOpenDonate={openDonate} />} />
+    //           <Route path="/what-we-do" element={<WhatWeDo onOpenDonate={openDonate} />} />
+    //           <Route path="/blog" element={<Blog onOpenDonate={openDonate} />} />
+    //           <Route path="/resources" element={<Resources onOpenDonate={openDonate} />} />
+    //           <Route path="/get-involved" element={<GetInvolved />} />
+    //           <Route path="/donate" element={<Donate />} />
+    //           <Route path="/our-partner" element={<OurPartner />} />
+    //           <Route path="/contact" element={<Contact />} />
+    //           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+    //           <Route path="/donation-policy" element={<DonationPolicy />} />
+    //           <Route path="/donation-refund-policy" element={<DonationRefundPolicy />} />
+    //           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+    //         </Routes>
+    //         <Faq path={displayLocation.pathname} />
+    //         <Motion path={displayLocation.pathname} />
+    //         </>
+    //       )}
+    //     </PageTransition>
+    //   </main>
+    //   <Footer onOpenDonate={openDonate} />
+    // </div>
   );
 }
