@@ -4,6 +4,8 @@ import Navbar from './components/Navbar';
 import Faq from './components/Faq';
 import Motion from './components/Motion';
 import Footer from './components/Footer';
+import SmoothScroll from './components/SmoothScroll';
+import Newsletter from './components/Newsletter';
 import Donate from './pages/Donate';
 import OurPartner from './pages/OurPartner';
 import PageTransition from './components/PageTransition';
@@ -18,6 +20,7 @@ import GetInvolved from './pages/GetInvolved';
 import Contact from './pages/Contact';
 import { PrivacyPolicy, DonationPolicy, DonationRefundPolicy, TermsAndConditions } from './pages/Policies';
 import ComingSoon from './pages/ComingSoon';
+import WhatsAppFloat from './components/WhatsAppFloat';
 
 export default function App() {
   const navigate = useNavigate();
@@ -53,14 +56,18 @@ export default function App() {
               <Route path="/donation-policy" element={<DonationPolicy />} />
               <Route path="/donation-refund-policy" element={<DonationRefundPolicy />} />
               <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+              {/* <Route path="/admin" element={<AdminPanel />} /> */}
             </Routes>
+           <Newsletter />
             <Faq path={displayLocation.pathname} />
             <Motion path={displayLocation.pathname} />
+            <SmoothScroll path={displayLocation.pathname} />
             </>
           )}
         </PageTransition>
       </main>
       <Footer onOpenDonate={openDonate} />
+      <WhatsAppFloat />
     </div>
   );
 }

@@ -3,10 +3,58 @@ import { useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Users, Building2, MapPin, CheckCircle2, Sparkles, ArrowUpRight } from 'lucide-react';
+import ScriptForm from '../components/ScriptForm';
 import { ABMSS_STYLE_CARDS } from '../data/cleftData';
 import { useStaggerOnChange } from '../utils/usePageAnimations';
+import './GetInvolved.css';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const VOLUNTEER_URL =
+  'https://script.google.com/macros/s/AKfycbzVm_OwCcAoOsuVWlzO7NH2gh6jftYcfkDAOsPe5RL7rUQ_S4ea4ZH1-BuPnMnUARWj/exec';
+const CSR_URL =
+  'https://script.google.com/macros/s/AKfycbysrnG9M1hQRsE076DLL11_GE21yR4n2foTRqYUsGAM3Wl9ZTyy5W8hbGmNnxQUuBcT/exec';
+const CENTER_URL =
+  'https://script.google.com/macros/s/AKfycbyUEj4JEpEfoqsrkVLpBGg1mtYXM2RavdiSozA5t0IZN9U2Dpbr12QFZtWOpNIw68DO/exec';
+
+function ApplicationForm({ active, title, url, submitLabel, confirmation, children }) {
+  const [submitted, setSubmitted] = useState(false);
+  const confirmationRef = useRef(null);
+
+  useEffect(() => {
+    if (active && submitted) confirmationRef.current.showModal();
+  }, [active, submitted]);
+
+  return (
+    <div hidden={!active}>
+      <ScriptForm
+        className={active ? 'surface-card gi-form-panel' : 'surface-card'}
+        url={url}
+        submitLabel={submitLabel}
+        onSuccess={() => setSubmitted(true)}
+      >
+        <h2 style={{ fontSize: '1.75rem', marginBottom: 16 }}>{title}</h2>
+        {children}
+      </ScriptForm>
+
+      {active && submitted && (
+        <dialog
+          ref={confirmationRef}
+          className="gi-confirmation"
+          aria-labelledby="gi-confirmation-title"
+          onClose={() => setSubmitted(false)}
+        >
+          <CheckCircle2 size={48} color="var(--emerald)" aria-hidden="true" />
+          <h2 id="gi-confirmation-title">Application submitted</h2>
+          <p>{confirmation}</p>
+          <form method="dialog">
+            <button className="btn btn-emerald">Done</button>
+          </form>
+        </dialog>
+      )}
+    </div>
+  );
+}
 
 const WAYS_TO_JOIN = [
   {
@@ -36,7 +84,6 @@ export default function GetInvolved() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') || 'volunteer';
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [submittedType, setSubmittedType] = useState('');
   const wrapRef = useRef(null);
 
   useEffect(() => {
@@ -108,17 +155,11 @@ export default function GetInvolved() {
     return () => ctx.revert();
   }, []);
 
-  useStaggerOnChange(wrapRef, '.gi-form-panel', `${activeTab}-${submittedType}`);
+  useStaggerOnChange(wrapRef, '.gi-form-panel', activeTab);
 
   const switchTab = (tab) => {
     setActiveTab(tab);
-    setSubmittedType('');
     setSearchParams({ tab });
-  };
-
-  const handleFormSubmit = (e, label) => {
-    e.preventDefault();
-    setSubmittedType(label);
   };
 
   return (
@@ -257,7 +298,7 @@ export default function GetInvolved() {
             })}
           </div>
 
-          {/* Unchanged Form Section */}
+
           <div style={{ maxWidth: 860 }}>
             <div className="soft-tabs">
               <button
@@ -283,142 +324,116 @@ export default function GetInvolved() {
               </button>
             </div>
 
-            {submittedType ? (
-              <div className="surface-card gi-form-panel" style={{ textAlign: 'center', padding: '42px 24px' }}>
-                <CheckCircle2 size={48} color="var(--emerald)" style={{ marginBottom: 12 }} />
-                <h2 style={{ marginBottom: 8 }}>{submittedType} Submitted</h2>
-                <p style={{ color: 'var(--ink-muted)', marginBottom: 20, fontSize: '0.92rem' }}>
-                  Our cleft coordination team will reach out soon.
-                </p>
-                <button className="btn btn-emerald" onClick={() => setSubmittedType('')}>
-                  Submit Another
-                </button>
+            <ApplicationForm
+              active={activeTab === 'volunteer'}
+              title="Cleft Volunteer"
+              url={VOLUNTEER_URL}
+              submitLabel="Submit Volunteer Form"
+              confirmation="Thank you for volunteering. Our cleft coordination team will reach out soon."
+            >
+              <div className="grid-2">
+                <div className="form-block">
+                  <label htmlFor="FullName" className="form-label">Full Name *</label>
+                  <input id="FullName" name="FullName" type="text" className="form-control" required />
+                </div>
+                <div className="form-block">
+                  <label htmlFor="Email" className="form-label">Email *</label>
+                  <input id="Email" name="Email" type="email" className="form-control" required />
+                </div>
               </div>
-            ) : (
-              <>
-                {activeTab === 'volunteer' && (
-                  <form
-                    className="surface-card gi-form-panel"
-                    onSubmit={(e) => handleFormSubmit(e, 'Cleft Volunteer Form')}
-                  >
-                    <h2 style={{ fontSize: '1.75rem', marginBottom: 16 }}>Cleft Volunteer</h2>
-                    <div className="grid-2">
-                      <div className="form-block">
-                        <label className="form-label">Full Name *</label>
-                        <input type="text" className="form-control" required />
-                      </div>
-                      <div className="form-block">
-                        <label className="form-label">Email *</label>
-                        <input type="email" className="form-control" required />
-                      </div>
-                    </div>
-                    <div className="grid-2">
-                      <div className="form-block">
-                        <label className="form-label">Phone *</label>
-                        <input type="tel" className="form-control" required />
-                      </div>
-                      <div className="form-block">
-                        <label className="form-label">Cleft Role *</label>
-                        <select className="form-control" required>
-                          <option value="screening">Cleft Screening & Family Support</option>
-                          <option value="speech-edu">Cleft Speech & Classroom Learning</option>
-                          <option value="camp">Surgical & Hospital Camp Volunteer</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div className="form-block">
-                      <label className="form-label">Notes</label>
-                      <textarea rows="3" className="form-control" />
-                    </div>
-                    <button type="submit" className="btn btn-emerald">
-                      Submit Volunteer Form
-                    </button>
-                  </form>
-                )}
+              <div className="grid-2">
+                <div className="form-block">
+                  <label htmlFor="PhoneNumber" className="form-label">Phone *</label>
+                  <input id="PhoneNumber" name="PhoneNumber" type="tel" className="form-control" required />
+                </div>
+                <div className="form-block">
+                  <label htmlFor="CleftRole" className="form-label">Cleft Role *</label>
+                  <select id="CleftRole" name="CleftRole" className="form-control" required>
+                    <option value="Cleft Screening & Family Support">Cleft Screening & Family Support</option>
+                    <option value="Cleft Speech & Classroom Learning">Cleft Speech & Classroom Learning</option>
+                    <option value="Surgical & Hospital Camp Volunteer">Surgical & Hospital Camp Volunteer</option>
+                  </select>
+                </div>
+              </div>
+              <div className="form-block">
+                <label htmlFor="Notes" className="form-label">Notes</label>
+                <textarea id="Notes" name="Notes" rows="3" className="form-control" />
+              </div>
+            </ApplicationForm>
 
-                {activeTab === 'csr' && (
-                  <form
-                    className="surface-card gi-form-panel"
-                    onSubmit={(e) => handleFormSubmit(e, 'CSR Cleft Partnership Form')}
-                  >
-                    <h2 style={{ fontSize: '1.75rem', marginBottom: 16 }}>CSR Cleft Partnership</h2>
-                    <div className="grid-2">
-                      <div className="form-block">
-                        <label className="form-label">Organization *</label>
-                        <input type="text" className="form-control" required />
-                      </div>
-                      <div className="form-block">
-                        <label className="form-label">Contact Person *</label>
-                        <input type="text" className="form-control" required />
-                      </div>
-                    </div>
-                    <div className="grid-2">
-                      <div className="form-block">
-                        <label className="form-label">Email *</label>
-                        <input type="email" className="form-control" required />
-                      </div>
-                      <div className="form-block">
-                        <label className="form-label">Cleft Focus *</label>
-                        <select className="form-control" required>
-                          <option value="cleft-care">Cleft Surgery & Aftercare</option>
-                          <option value="cleft-edu">Cleft Speech & School Education</option>
-                          <option value="combined">Cleft Care + Education</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div className="form-block">
-                      <label className="form-label">Grant Details</label>
-                      <textarea rows="3" className="form-control" />
-                    </div>
-                    <button type="submit" className="btn btn-emerald">
-                      Submit CSR Inquiry
-                    </button>
-                  </form>
-                )}
+            <ApplicationForm
+              active={activeTab === 'csr'}
+              title="CSR Cleft Partnership"
+              url={CSR_URL}
+              submitLabel="Submit CSR Inquiry"
+              confirmation="Thank you for your CSR inquiry. Our team will reach out soon."
+            >
+              <div className="grid-2">
+                <div className="form-block">
+                  <label htmlFor="csr-OrganizationName" className="form-label">Organization *</label>
+                  <input id="csr-OrganizationName" name="OrganizationName" type="text" className="form-control" required />
+                </div>
+                <div className="form-block">
+                  <label htmlFor="csr-ContactPerson" className="form-label">Contact Person *</label>
+                  <input id="csr-ContactPerson" name="ContactPerson" type="text" className="form-control" required />
+                </div>
+              </div>
+              <div className="grid-2">
+                <div className="form-block">
+                  <label htmlFor="csr-Email" className="form-label">Email *</label>
+                  <input id="csr-Email" name="Email" type="email" className="form-control" required />
+                </div>
+                <div className="form-block">
+                  <label htmlFor="csr-CleftFocus" className="form-label">Cleft Focus *</label>
+                  <select id="csr-CleftFocus" name="CleftFocus" className="form-control" required>
+                    <option>Cleft Surgery & Aftercare</option>
+                    <option>Cleft Speech & School Education</option>
+                    <option>Cleft Care + Education</option>
+                  </select>
+                </div>
+              </div>
+              <div className="form-block">
+                <label htmlFor="csr-GrantDetails" className="form-label">Grant Details</label>
+                <textarea id="csr-GrantDetails" name="GrantDetails" rows="3" className="form-control" />
+              </div>
+            </ApplicationForm>
 
-                {activeTab === 'center' && (
-                  <form
-                    className="surface-card gi-form-panel"
-                    onSubmit={(e) => handleFormSubmit(e, 'Cleft Center Proposal')}
-                  >
-                    <h2 style={{ fontSize: '1.75rem', marginBottom: 16 }}>
-                      Start / Partner a Cleft Center
-                    </h2>
-                    <div className="grid-2">
-                      <div className="form-block">
-                        <label className="form-label">Institution / Name *</label>
-                        <input type="text" className="form-control" required />
-                      </div>
-                      <div className="form-block">
-                        <label className="form-label">Location (District & State) *</label>
-                        <input type="text" className="form-control" required />
-                      </div>
-                    </div>
-                    <div className="grid-2">
-                      <div className="form-block">
-                        <label className="form-label">Email *</label>
-                        <input type="email" className="form-control" required />
-                      </div>
-                      <div className="form-block">
-                        <label className="form-label">Center Type *</label>
-                        <select className="form-control" required>
-                          <option value="cleft-care-center">Cleft Care & Screening Center</option>
-                          <option value="cleft-learning-center">Cleft Speech & Education Center</option>
-                          <option value="hospital-partner">Partner Surgical Hospital</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div className="form-block">
-                      <label className="form-label">Facility & Local Cleft Need *</label>
-                      <textarea rows="3" required className="form-control" />
-                    </div>
-                    <button type="submit" className="btn btn-emerald">
-                      Submit Center Proposal
-                    </button>
-                  </form>
-                )}
-              </>
-            )}
+            <ApplicationForm
+              active={activeTab === 'center'}
+              title="Start / Partner a Cleft Center"
+              url={CENTER_URL}
+              submitLabel="Submit Center Proposal"
+              confirmation="Thank you for your center proposal. Our team will reach out soon."
+            >
+              <div className="grid-2">
+                <div className="form-block">
+                  <label htmlFor="center-InstitutionName" className="form-label">Institution / Name *</label>
+                  <input id="center-InstitutionName" name="InstitutionName" type="text" className="form-control" required />
+                </div>
+                <div className="form-block">
+                  <label htmlFor="center-Location" className="form-label">Location (District & State) *</label>
+                  <input id="center-Location" name="Location" type="text" className="form-control" required />
+                </div>
+              </div>
+              <div className="grid-2">
+                <div className="form-block">
+                  <label htmlFor="center-Email" className="form-label">Email *</label>
+                  <input id="center-Email" name="Email" type="email" className="form-control" required />
+                </div>
+                <div className="form-block">
+                  <label htmlFor="center-CenterType" className="form-label">Center Type *</label>
+                  <select id="center-CenterType" name="CenterType" className="form-control" required>
+                    <option>Cleft Care & Screening Center</option>
+                    <option>Cleft Speech & Education Center</option>
+                    <option>Partner Surgical Hospital</option>
+                  </select>
+                </div>
+              </div>
+              <div className="form-block">
+                <label htmlFor="center-Note" className="form-label">Facility & Local Cleft Need *</label>
+                <textarea id="center-Note" name="Note" rows="3" required className="form-control" />
+              </div>
+            </ApplicationForm>
           </div>
         </div>
       </section>

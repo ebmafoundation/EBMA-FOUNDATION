@@ -279,10 +279,22 @@ export default function PageTransition({ children }) {
       {showPreloader && (
         <div ref={preloaderRef} className="page-preloader" aria-hidden="true">
           <div ref={preloaderInnerRef} className="page-preloader-inner">
-            <span className="page-preloader-dot" />
-            <div className="page-preloader-title">EBMA Foundation</div>
+            <img
+              src="/logo.png"
+              alt="EBMA Foundation"
+              style={{
+                height: 76,
+                width: "auto",
+                display: "block",
+                margin: "0 auto 14px",
+                background: "#ffffff",
+                padding: "10px 18px",
+                borderRadius: 14,
+                boxShadow: "0 10px 28px rgba(0, 0, 0, 0.12)",
+              }}
+            />
             <div className="page-preloader-sub">
-              Cleft Care &amp; Cleft Education
+              Transforming Lives &amp; Uplifting Communities
             </div>
             <div className="page-preloader-track">
               <div ref={preloaderBarRef} className="page-preloader-bar" />

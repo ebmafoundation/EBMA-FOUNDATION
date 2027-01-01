@@ -54,6 +54,31 @@ export const useStore = create((set, get) => {
         reportError: null,
         getAllBlog: listLoader("all-blog", "blogs", "isLoadingBlogs", "blogError"),
         getAllReport: listLoader("all-report", "reports", "isLoadingReports", "reportError"),
+        isSubscribing: false,
+        subscribeEbma: async ({ fullName, email }) => {
+            if (get().isSubscribing) return;
+            set({ isSubscribing: true });
+            try {
+                const query = new URLSearchParams({ fullName: fullName.trim(), email: email.trim() });
+                const response = await fetch(`${userUrl}/add-subscribe?${query}`, {
+                    method: "GET",
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(30000),
+                });
+                const result = await response.json();
+                if (response.status === 409 || (response.status === 400 && result?.message === "Allready Subscribe.")) {
+                    return "already-subscribed";
+                }
+                if (!response.ok || result?.success !== true) {
+                    return "error";
+                }
+                return "subscribed";
+            } catch {
+                return "error";
+            } finally {
+                set({ isSubscribing: false });
+            }
+        },
     };
 });
 

@@ -19,7 +19,8 @@ const verifyAdmin = asyncHandler(async (req, res, next) => {
     } catch {
         throw new ApiError(401, "Invalid or expired token.");
     }
-    const adminId = decoded?.userId || decoded?._id
+    if (decoded?.userType !== "admin") throw new ApiError(401, "Unauthorized");
+    const adminId = decoded.userId
     if (!mongoose.isObjectIdOrHexString(adminId)) throw new ApiError(401, "Unauthorized");
 
     const admin = await Admin.findById(adminId).select("-password");

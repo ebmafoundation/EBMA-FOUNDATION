@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #10332f;
+  --color-aqua: #0f857a;
+  --color-mint: #e3f8f4;
+  --color-line: #bfe8e0;
+  --color-danger: #b42318;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh font-sans text-[15px] text-ink antialiased;
+    background: linear-gradient(160deg, #cdf3ea, #fff 55%, #dcf6f7) fixed;
+  }
+
+  h1, h2 { @apply text-xl font-semibold tracking-tight; }
+  button:enabled { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed opacity-60; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-teal-700; }
+  nav :focus-visible { @apply outline-white; }
+
+  input, textarea, select {
+    @apply block w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2.5 text-base font-normal text-ink transition-colors focus:border-aqua focus:outline-none focus:ring-2 focus:ring-aqua/20 sm:text-[15px];
+  }
+
+  textarea { @apply min-h-32 resize-y; }
+  input[type="file"] {
+    @apply truncate p-1.5 text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-md file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-teal-800;
+  }
+}
+
+@layer components {
+  .brand-gradient, .primary {
+    background: linear-gradient(120deg, #0f6f68, #0f857a 50%, #0e8c6c);
+  }
+
+  .panel { @apply rounded-xl border border-line bg-white p-5 shadow-sm shadow-teal-900/5; }
+  .field { @apply grid min-w-0 gap-1.5 text-sm font-semibold; }
+  .error { @apply rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-danger; }
+  .nav-link, .primary, .secondary {
+    @apply inline-flex min-h-10 items-center justify-center rounded-lg border px-3.5 py-2 text-sm font-semibold transition;
+  }
+  .primary { @apply border-transparent text-white enabled:hover:brightness-90; }
+  .secondary { @apply border-line bg-white hover:bg-mint; }
+  .nav-link { @apply border-white/45 hover:bg-white/15; }
+  a.nav-link { @apply flex-1 px-2 md:px-3.5; }
+  .nav-link[aria-current="page"] { @apply bg-white text-teal-800; }
+}

@@ -14,6 +14,11 @@ const blogSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    blogState:{
+        type: String,
+        required: true,
+        enum: ['published', 'draft'],
+    },
     imageKitFileId: String
 }, { timestamps: true, optimisticConcurrency: true })
 

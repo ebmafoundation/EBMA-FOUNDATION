@@ -1,6 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { MapPin, Phone, Mail, CheckCircle2 } from 'lucide-react';
+import ScriptForm from '../components/ScriptForm';
 import { usePageAnimations, useStaggerOnChange } from '../utils/usePageAnimations';
+
+const CONTACT_URL =
+  'https://script.google.com/macros/s/AKfycbyO8ouOWUnRwksCNoW_lilsIwcRrrnh9fyi7SmFfRvvvrInVaz6ZXq4iKAZ9bHln2lr/exec';
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
@@ -12,11 +16,6 @@ export default function Contact() {
   });
 
   useStaggerOnChange(contactRef, '.contact-form-state', sent);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSent(true);
-  };
 
   return (
     <div ref={contactRef}>
@@ -84,7 +83,7 @@ export default function Contact() {
 
           <div className="surface-card contact-form-card">
             {sent ? (
-              <div className="contact-form-state" style={{ textAlign: 'center', padding: '32px 14px' }}>
+              <div role="status" className="contact-form-state" style={{ textAlign: 'center', padding: '32px 14px' }}>
                 <CheckCircle2 size={46} color="var(--emerald)" style={{ marginBottom: 12 }} />
                 <h3 style={{ fontSize: '1.45rem', marginBottom: 8 }}>Message Sent</h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--ink-muted)', marginBottom: 18 }}>
@@ -95,37 +94,39 @@ export default function Contact() {
                 </button>
               </div>
             ) : (
-              <form className="contact-form-state" onSubmit={handleSubmit}>
+              <ScriptForm
+                className="contact-form-state"
+                url={CONTACT_URL}
+                submitLabel="Send Message"
+                onSuccess={() => setSent(true)}
+              >
                 <h2 style={{ fontSize: '1.7rem', marginBottom: 14 }}>Send a Message</h2>
                 <div className="form-block">
-                  <label className="form-label">Name *</label>
-                  <input type="text" className="form-control" required />
+                  <label htmlFor="contact-Name" className="form-label">Name *</label>
+                  <input id="contact-Name" name="Name" type="text" className="form-control" required />
                 </div>
                 <div className="form-block">
-                  <label className="form-label">Email *</label>
-                  <input type="email" className="form-control" required />
+                  <label htmlFor="contact-Email" className="form-label">Email *</label>
+                  <input id="contact-Email" name="Email" type="email" className="form-control" required />
                 </div>
                 <div className="form-block">
-                  <label className="form-label">Phone</label>
-                  <input type="tel" className="form-control" />
+                  <label htmlFor="contact-Phone" className="form-label">Phone</label>
+                  <input id="contact-Phone" name="Phone" type="tel" className="form-control" />
                 </div>
                 <div className="form-block">
-                  <label className="form-label">Topic *</label>
-                  <select className="form-control" required>
-                    <option value="refer">Refer a Cleft Child</option>
-                    <option value="education">Cleft Education</option>
-                    <option value="csr">CSR & Partnership</option>
-                    <option value="general">General Inquiry</option>
+                  <label htmlFor="contact-Topic" className="form-label">Topic *</label>
+                  <select id="contact-Topic" name="Topic" className="form-control" required>
+                    <option value="Refer a Cleft Child">Refer a Cleft Child</option>
+                    <option value="Cleft Education">Cleft Education</option>
+                    <option value="CSR & Partnership">CSR & Partnership</option>
+                    <option value="General Inquiry">General Inquiry</option>
                   </select>
                 </div>
                 <div className="form-block">
-                  <label className="form-label">Message *</label>
-                  <textarea rows="4" className="form-control" required />
+                  <label htmlFor="contact-Message" className="form-label">Message *</label>
+                  <textarea id="contact-Message" name="Message" rows="4" className="form-control" required />
                 </div>
-                <button type="submit" className="btn btn-emerald" style={{ width: '100%' }}>
-                  Send Message
-                </button>
-              </form>
+              </ScriptForm>
             )}
           </div>
         </div>

@@ -1,25 +1,25 @@
 export const CLEFT_SCENES = [
   {
     id: 'cleft-lip-care',
-    title: 'Cleft Lip & Palate Repair',
+    title: 'Health Care',
     tag: 'Surgical Care',
-    caption: 'Free reconstructive cleft lip and palate surgeries for children.',
+    caption: 'Holistic healthcare including nutrition guidance.',
     image:
       'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1000&q=80',
   },
   {
     id: 'cleft-speech-learning',
-    title: 'Speech & Cleft Education',
+    title: 'Cleft Education',
     tag: 'Cleft Education',
-    caption: 'Speech clarity, classroom readiness, and early learning for cleft children.',
+    caption: 'Empowering children with clefts through education, therapy, and confidence-building programs.',
     image:
       'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=80',
   },
   {
-    id: 'cleft-family-support',
-    title: 'Family & Feeding Guidance',
+    id: 'cleft-support',
+    title: 'Family & Community Support',
     tag: 'Cleft Support',
-    caption: 'Early feeding guidance, nutrition, and family counseling from birth.',
+    caption: 'Empowering families and communities to support children with clefts through awareness and care.',
     image:
       'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1000&q=80',
   },
