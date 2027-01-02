@@ -4,7 +4,7 @@
 
 From `server`, run `npm ci` and `npm start`. Set `PORT`, `MONGODB_URI`, `JWT_SECRET`, `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT` in `server/.env`.
 
-Admin requests require an `authToken` cookie or an `Authorization: Bearer <token>` header. The signed JWT must include the `userId` or `_id` of an existing admin. This backend currently verifies tokens but has no login endpoint.
+Sign in with `POST /api/v1/admin/login` using `email` and `password`. Protected admin routes require an `authToken` cookie or an `Authorization: Bearer <token>` header.
 
 | Method | Path | Fields |
 | --- | --- | --- |
@@ -19,4 +19,19 @@ Admin requests require an `authToken` cookie or an `Authorization: Bearer <token
 
 Use `multipart/form-data` for file uploads. Each request accepts one file up to 10 MiB. Text-only updates also accept JSON. Omitted fields keep their current values. Use the returned `data._id` for updates and deletes. Annual reports expose the uploaded file as `pdfUrl`.
 
-Run `npm test` from `server` with MongoDB running on `127.0.0.1:27017`. Tests create and remove a separate temporary database and simulate ImageKit locally.
+### API rate limits
+
+Every request under `/api` counts toward a shared limit of 120 requests per minute per client IP. CORS preflight requests are exempt. The following routes also have independent limits per IP over 15 minutes.
+
+| Route | Limit |
+| --- | --- |
+| `POST /api/v1/admin/login` | 5 failed attempts |
+| `GET /api/v1/user/add-subscribe` | 5 requests |
+| `POST /api/v1/payment/createorder` | 10 requests |
+| `POST /api/v1/payment/varifypayment` | 30 requests |
+
+The middleware returns HTTP 429 with a JSON error and a `Retry-After` header in seconds. Adjust the limits in `server/src/middleware/rateLimit.middleware.js`. Counters are stored in memory per Node process and reset on restart. Use a shared store for consistent limits across multiple processes.
+
+For direct connections, leave `TRUSTED_PROXIES` unset. Behind a reverse proxy, set it in `server/.env` to the comma-separated IP addresses or CIDR ranges of your trusted proxies so Express can identify individual clients. Ensure the proxy sets the forwarding headers correctly.
+
+Run `npm test` from `server`. The rate limit tests run locally without MongoDB or live service credentials.

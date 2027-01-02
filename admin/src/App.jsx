@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Blogs from "./pages/Blogs";
 import Resources from "./pages/Resources";
 import Subscribers from "./pages/Subscribers";
+import Doner from "./pages/Doner";
 import { useAuthStore } from "./store/authStore";
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/subscribers" element={<Subscribers />} />
+          <Route path="/donors" element={<Doner />} />
           <Route path="*" element={<Navigate to="/blogs" replace />} />
         </Route>
       </Routes>

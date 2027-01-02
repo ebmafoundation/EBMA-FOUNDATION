@@ -69,5 +69,5 @@ function createContentStore(listPath, { type, listMethod = "GET" }) {
 
 export const useBlogStore = createContentStore("/all-blog", { type: "blog" });
 export const useResourceStore = createContentStore("/resources/all-blog", { type: "report" });
-// The admin router uses DELETE for this read-only list endpoint.
-export const useSubscriberStore = createContentStore("/get-all-subscriber", { listMethod: "DELETE" });
+export const useSubscriberStore = createContentStore("/get-all-subscriber", { listMethod: "GET" });
+export const useDonorStore = createContentStore("/get-all-doner", { listMethod: "GET" });

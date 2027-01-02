@@ -1,7 +1,8 @@
 import express from "express"
-import { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport, getAllSubscribe, getAllBlogAdmin, adminRegister, loginAdmin } from "../controllers/admin.controller.js";
+import { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport, getAllSubscribe, getAllBlogAdmin, adminRegister, loginAdmin, getAllDonerData } from "../controllers/admin.controller.js";
 import { upload } from "../middleware/multer.middleware.js";
 import { verifyAdmin } from "../middleware/admin.middleware.js";
+import { loginLimiter } from "../middleware/rateLimit.middleware.js";
 import { getAllReport } from "../controllers/user.controller.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import { options } from "../constants.js";
@@ -19,7 +20,7 @@ AdminRouter.use((req, res, next) => {
     next();
 });
 
-AdminRouter.post("/login", loginAdmin)
+AdminRouter.post("/login", loginLimiter, loginAdmin)
 AdminRouter.post("/logout", (req, res) => {
     const { path, httpOnly, secure, sameSite } = options;
     res.clearCookie("authToken", { path, httpOnly, secure, sameSite })
@@ -39,6 +40,7 @@ AdminRouter.get("/resources/all-blog", getAllReport)
 AdminRouter.post("/add-report", upload.single("pdf"), addReport)
 AdminRouter.patch("/update-report/:id", upload.single("pdf"), updateReport)
 AdminRouter.delete("/delete-report/:id", deleteReport)
-AdminRouter.delete("/get-all-subscriber", getAllSubscribe)
+AdminRouter.get("/get-all-subscriber", getAllSubscribe)
+AdminRouter.get("/get-all-doner", getAllDonerData)
 
 export default AdminRouter;

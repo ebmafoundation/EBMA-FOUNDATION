@@ -1,6 +1,6 @@
 # EBMA Foundation admin
 
-This Vite app uses React Router, Zustand and Tailwind CSS. It supports existing admin accounts, blogs, PDF resources and a subscriber directory.
+This Vite app uses React Router, Zustand and Tailwind CSS. It supports existing admin accounts, blogs, PDF resources, subscribers and donor records.
 
 ## Local development
 
@@ -15,7 +15,10 @@ This Vite app uses React Router, Zustand and Tailwind CSS. It supports existing 
 - `/blogs` loads drafts and published blogs from `GET /all-blog`. Uploads use `blogTitel`, `blogContent`, `blogState` and `blogimage`.
 - `/resources` calls `GET /resources/all-blog` for `getAllReport`. Uploads use `reportTitel`, `reportText` and `pdf`.
 - Files are required on creation. Editing without a replacement keeps the original. The maximum file size is 10 MB.
-- `/subscribers` uses `DELETE /get-all-subscriber` to list subscribers. The backend handler only reads records. Search runs locally against names and email addresses. Use Refresh to see new subscriptions.
+- `/subscribers` uses `GET /get-all-subscriber` to list subscribers. Search runs locally against names and email addresses.
+- `/donors` uses `GET /get-all-doner` to list one row per payment, including uncompleted orders. Search by name, email, phone or payment ID and filter by payment status. PANs are masked until you select Show.
+
+The admin stores cache each list in memory across page changes. Use Refresh to request new records. Signing out clears the caches.
 
 All API paths above are relative to `/api/v1/admin`. The existing public blog and report URLs are unchanged.
 

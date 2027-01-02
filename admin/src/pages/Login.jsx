@@ -8,7 +8,7 @@ export default function Login() {
   const { state } = useLocation();
 
   if (status === "authenticated") {
-    const destination = ["/resources", "/subscribers"].includes(state?.from) ? state.from : "/blogs";
+    const destination = ["/resources", "/subscribers", "/donors"].includes(state?.from) ? state.from : "/blogs";
     return <Navigate replace to={destination} />;
   }
 

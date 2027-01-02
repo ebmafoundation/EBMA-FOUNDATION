@@ -10,10 +10,11 @@ export default function Navbar() {
           <img className="h-12 w-24 rounded-lg bg-white object-cover" src="/logo.png" alt="" />
           <span className="hidden sm:block">EBMA Foundation</span>
         </div>
-        <div className="order-last flex w-full gap-1.5 md:order-none md:w-auto md:gap-2">
+        <div className="order-last grid w-full grid-cols-2 gap-1.5 sm:grid-cols-4 lg:order-none lg:flex lg:w-auto lg:gap-2">
           <NavLink className="nav-link" to="/blogs">Blogs</NavLink>
           <NavLink className="nav-link" to="/resources">Resources</NavLink>
           <NavLink className="nav-link" to="/subscribers">Subscribers</NavLink>
+          <NavLink className="nav-link" to="/donors">Donors</NavLink>
         </div>
         <button className="nav-link sm:ml-3" disabled={busy} onClick={logout}>
           {busy ? "Signing out…" : "Sign out"}

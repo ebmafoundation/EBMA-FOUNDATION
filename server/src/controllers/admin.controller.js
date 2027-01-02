@@ -10,6 +10,7 @@ import Admin from "../models/admin.model.js";
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import { options } from "../constants.js";
+import Payment from "../models/payment.model.js";
 
 function checkId(id) {
     if (!mongoose.isObjectIdOrHexString(id)) {
@@ -193,4 +194,9 @@ const getAllSubscribe=asyncHandler(async(req,res)=>{
     return res.json(new ApiResponse(200, allSubscribeData, "All subscriber fetched successfully."))
 })
 
-export { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport ,getAllSubscribe,getAllBlogAdmin,loginAdmin,adminRegister}
+const getAllDonerData= asyncHandler(async(req,res)=>{
+    const allDonerData= await Payment.find({}).select("fullName email amount phoneNo panNumber razorpayPaymentId paymentStatus").lean();
+    return res.json(new ApiResponse(200,allDonerData,"All doner data fetched successfully."))
+})
+
+export { addBlog, updateBlog, deleteBlog, addReport, updateReport, deleteReport ,getAllSubscribe,getAllBlogAdmin,loginAdmin,adminRegister,getAllDonerData}

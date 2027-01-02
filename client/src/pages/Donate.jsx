@@ -60,7 +60,7 @@ function PaymentAlert({ notice, onClose }) {
 
   const Icon = notice.success ? HeartHandshake : CircleAlert;
   return (
-    <dialog ref={dialog} className="dn-alert" data-success={!!notice.success}
+    <dialog ref={dialog} className="dn-alert" data-success={!!notice.success} data-lenis-prevent=""
       aria-labelledby="payment-title" aria-describedby="payment-message" onClose={onClose}>
       <div className="dn-alert-icon"><Icon size={36} aria-hidden="true" /></div>
       <h2 id="payment-title">{notice.title}</h2>

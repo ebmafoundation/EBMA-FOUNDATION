@@ -78,10 +78,10 @@ const paymentVerify = asyncHandler(async (req, res) => {
             _id: order._id,
             $or: [
                 { paymentStatus: "created" },
-                { paymentStatus: "Successful", razorpaySignature: razorpay_signature }
+                { paymentStatus: "Successful", razorpaySignature: razorpay_signature, razorpayPaymentId:razorpay_payment_id }
             ]
         },
-        { $set: { paymentStatus: "Successful", razorpaySignature: razorpay_signature } }
+        { $set: { paymentStatus: "Successful", razorpaySignature: razorpay_signature ,razorpayPaymentId:razorpay_payment_id } }
     );
     if (!matchedCount) {
         throw new ApiError(409, "The order can no longer accept this payment.");

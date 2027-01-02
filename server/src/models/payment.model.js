@@ -10,7 +10,7 @@ const pymentSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
-    amount:{
+    amount: {
         type: Number,
         required: true,
         trim: true
@@ -19,30 +19,33 @@ const pymentSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    panNumber:{
+    panNumber: {
         type: String,
         required: true,
         trim: true,
         uppercase: true,
         match: /^[A-Z]{5}\d{4}[A-Z]$/,
     },
-    razorpayOrderId:{
+    razorpayOrderId: {
         type: String,
         required: true,
-        
+
     },
-    currency:{
+    currency: {
         type: String,
         required: true,
-        default:"INR"
+        default: "INR"
     },
-    razorpaySignature:{
+    razorpayPaymentId: {
         type: String,
     },
-    paymentStatus:{
-        type:String,
-        required:true,
-        default:"created"
+    razorpaySignature: {
+        type: String,
+    },
+    paymentStatus: {
+        type: String,
+        required: true,
+        default: "created"
     },
 }, { timestamps: true })
 
